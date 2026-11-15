@@ -50,6 +50,8 @@ input.ans:focus{outline:none;border-color:#7a62b5;box-shadow:0 0 0 4px #7a62b533
 .field{display:flex;align-items:center;gap:8px;margin-top:10px}
 .field label{font-weight:800;min-width:0;flex:0 0 auto;max-width:48%}
 .field .unit{font-weight:800}
+.tfield input.tpart{width:4.2em;text-align:center}
+.tfield .tcolon{font:900 28px Nunito,sans-serif}
 .q{font-size:19px;line-height:1.5}
 .q b{color:#7a2e0b}
 .story{font-style:italic;color:#6b4a1f;margin-bottom:8px;font-size:16px}
@@ -210,7 +212,7 @@ function normText(s){return String(s??'').trim().replace(/\s+/g,' ').replace(/[.
 function stripArt(s){return s.replace(/^(der|die|das|den|dem|ein|eine|am) /,'');}
 function parseNum(s){s=String(s??'').replace(/\s/g,'').replace(/[^\d,.\-]/g,'');
   if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');s=s.replace(',','.');if(s===''||isNaN(s))return NaN;return parseFloat(s);}
-function parseTime(s){const m=String(s??'').match(/(\d{1,2})\s*[:.,h ]\s*(\d{2})/);return m?(+m[1])*60+(+m[2]):NaN;}
+function parseTime(s){s=String(s??'').trim();let m=s.match(/(\d{1,2})\s*[:.,h ]\s*(\d{1,2})\b/)||s.match(/^(\d{1,2})(\d{2})$/);if(!m)return NaN;const h=+m[1],mi=+m[2];return mi<60?h*60+mi:NaN;}
 function checkField(f,val){
   if(f.type==='num')return Math.abs(parseNum(val)-f.answer)<0.001;
   if(f.type==='time')return parseTime(val)===f.answer;
@@ -226,6 +228,7 @@ function emptyResp(t,resp){
   if(t.type==='choice')return resp==null;
   if(t.type==='tap')return !resp||!resp.length;
   if(t.type==='multi')return !resp||resp.some(v=>!String(v??'').trim());
+  if(t.type==='time')return !/\d.*:.*\d/.test(String(resp??''));
   return !String(resp??'').trim();}
 
 /* ============ Grafiken ============ */
@@ -567,7 +570,8 @@ function renderTask(){const t=Q.tasks[Q.i];Q.att=0;Q.help=0;Q.locked=false;Q.cur
   if(t.type==='choice')inp=`<div class="opts">${t.options.map((o,k)=>`<button class="opt" data-k="${k}">${o}</button>`).join('')}</div>`;
   else if(t.type==='tap')inp=`<div class="chips">${t.words.map((w,k)=>`<button class="chip" data-k="${k}">${w}</button>`).join('')}</div>`;
   else if(t.type==='multi')inp=t.fields.map((f,k)=>`<div class="field"><label>${f.label}</label><input class="ans" data-k="${k}" ${f.type==='num'?'inputmode="decimal"':'autocapitalize="off" autocorrect="off" spellcheck="false"'} autocomplete="off">${f.unit?`<span class="unit">${f.unit}</span>`:''}</div>`).join('');
-  else inp=`<div class="field"><input class="ans" id="single" ${t.type==='num'||t.type==='time'?'inputmode="decimal"':'autocapitalize="off" autocorrect="off" spellcheck="false"'} placeholder="${t.placeholder||'Deine Antwort'}" autocomplete="off">${t.unit&&t.type!=='time'?`<span class="unit">${t.unit}</span>`:''}</div>`;
+  else if(t.type==='time')inp=`<div class="field tfield"><input class="ans tpart" id="tH" inputmode="numeric" maxlength="2" placeholder="hh" aria-label="Stunden" autocomplete="off"><span class="tcolon">:</span><input class="ans tpart" id="tM" inputmode="numeric" maxlength="2" placeholder="mm" aria-label="Minuten" autocomplete="off"><span class="unit">Uhr</span></div>`;
+  else inp=`<div class="field"><input class="ans" id="single" ${t.type==='num'?'inputmode="decimal"':'autocapitalize="off" autocorrect="off" spellcheck="false"'} placeholder="${t.placeholder||'Deine Antwort'}" autocomplete="off">${t.unit?`<span class="unit">${t.unit}</span>`:''}</div>`;
   const backNote=Q.resumed?`<div class="speech" style="margin:8px 0"><div class="p">${pet().e}</div><div class="bubble"><b>Willkommen zurück!</b> Du machst bei Aufgabe ${Math.min(Q.i+1,Q.n)} von ${Q.n} weiter.</div></div>`:'';Q.resumed=false;
   const twinNote=t.twin?`<div class="speech" style="margin:8px 0"><div class="p">${pet().e}</div><div class="bubble"><b>🔁 Übungsaufgabe:</b> Gleich nochmal so eine, mit neuen Zahlen. Jetzt weißt du, wie es geht!</div></div>`:'';
   app.innerHTML=topbar()+`<div class="card" id="tc"><div class="taskhead"><span>${Q.title}</span><span>${Q.probe?`<span class="timer" id="timer"></span>`:t.twin?'Übung':`Aufgabe ${Math.min(Q.i+1,Q.n)} / ${Q.n}`}</span></div><div class="progress">${prog}</div>
@@ -577,6 +581,10 @@ function renderTask(){const t=Q.tasks[Q.i];Q.att=0;Q.help=0;Q.locked=false;Q.cur
   app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(Q.locked||b.disabled)return;Q.cur=+b.dataset.k;app.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b));});
   app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{if(Q.locked)return;const k=+b.dataset.k;const i=Q.cur.indexOf(k);if(i>=0)Q.cur.splice(i,1);else Q.cur.push(k);b.classList.toggle('sel');});
   app.querySelectorAll('input.ans').forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter')$('#chk')?.click();}));
+  if($('#tH')){const tH=$('#tH'),tM=$('#tM');
+    tH.addEventListener('input',()=>{const v=tH.value;if(/[:.,\s]/.test(v)){tH.value=v.replace(/\D/g,'');tM.focus();return;}tH.value=v.replace(/\D/g,'');if(tH.value.length>=2)tM.focus();});
+    tM.addEventListener('input',()=>{tM.value=tM.value.replace(/\D/g,'');});
+    tM.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!tM.value)tH.focus();});}
   $('#chk').onclick=onCheck;if($('#hnt'))$('#hnt').onclick=onHelp;$('#spk').onclick=()=>speak($('#qtext').innerText);
   $('#quit').onclick=()=>{if(Q.probe)return confirmBox('Willst du die Probe wirklich abbrechen? Die Probe wird dann nicht gewertet.',()=>{clearInterval(Q.timerId);stopSpeak();showMap();});
     saveQuest();stopSpeak();toast(`Pause! Dein Fortschritt ist gespeichert. Beim nächsten Mal machst du bei Aufgabe ${Math.min(Q.res.length+1,Q.n)} weiter.`);showMap();};
@@ -687,7 +695,7 @@ function onHelp(){if(Q.locked)return;if(Q.help>=3){confirmBox('Möchtest du den 
 function startTimer(){clearInterval(Q.timerId);const up=()=>{const left=Math.max(0,Q.end-Date.now());const el=$('#timer');if(el)el.textContent=`⏳ ${Math.floor(left/60000)}:${pad(Math.floor(left%60000/1000))}`;if(left<=0){clearInterval(Q.timerId);while(Q.res.length<Q.tasks.length){Q.resp.push(null);Q.res.push(0);}endQuest();}};up();Q.timerId=setInterval(up,1000);}
 function confirmBox(msg,yes){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card"><p class="q">${msg}</p><div class="row"><button class="btn sec" id="n">Nein</button><button class="btn" id="y">Ja</button></div></div>`;m.querySelector('#n').onclick=()=>m.remove();m.querySelector('#y').onclick=()=>{m.remove();yes();};document.body.appendChild(m);}
 function fb(cls,html){const el=$('#fb');el.className='fb show '+cls;el.innerHTML=html;el.scrollIntoView({behavior:'smooth',block:'nearest'});}
-function readResp(t){if(t.type==='multi')return [...app.querySelectorAll('input.ans')].map(x=>x.value);if(t.type==='num'||t.type==='text'||t.type==='time')return $('#single').value;return t.type==='tap'?Q.cur.slice():Q.cur;}
+function readResp(t){if(t.type==='multi')return [...app.querySelectorAll('input.ans')].map(x=>x.value);if(t.type==='time'&&$('#tH'))return `${$('#tH').value}:${$('#tM').value}`;if(t.type==='num'||t.type==='text'||t.type==='time')return $('#single').value;return t.type==='tap'?Q.cur.slice():Q.cur;}
 
 /* gezielte Rückmeldung */
 function feedbackFor(t,r){
