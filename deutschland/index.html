@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Deutschland-Expedition</title>
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#eef4f1;color:#16302b;font-size:18px;line-height:1.5}
+main{max-width:640px;margin:0 auto;padding:16px 14px 60px}h1{font-size:1.5rem;margin:6px 0 14px}h2{font-size:1.25rem;margin:10px 0}
+button{font:inherit;border:0;border-radius:14px;padding:13px 16px;background:#fff;color:inherit;box-shadow:0 2px 6px #0002;cursor:pointer;width:100%;text-align:left;margin:6px 0}
+.row{display:flex;gap:8px}.row button{text-align:center;padding:12px 4px;font-size:.95rem}.on,.main{background:#14665a;color:#fff}
+.box{background:#fff;border-radius:16px;padding:14px 18px;margin:10px 0;box-shadow:0 2px 6px #0001}.box h3{margin:0 0 4px;font-size:1.05rem;color:#14665a}.box p{margin:0}
+.card{min-height:210px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.4rem;padding:20px}
+.good{background:#c9f0d2}.bad{background:#ffd5cf}table{width:100%;border-collapse:collapse;font-size:.95rem}td{padding:5px 3px;border-bottom:1px solid #ddd;overflow-wrap:anywhere}
+input{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px solid #14665a}.flag div{height:34px}
+.small{font-size:.9rem;opacity:.75}
+</style></head><body><main id="m"></main><script>
+const BL=[["Bayern","München"],["Baden-Württemberg","Stuttgart"],["Saarland","Saarbrücken"],["Rheinland-Pfalz","Mainz"],["Hessen","Wiesbaden"],["Thüringen","Erfurt"],["Sachsen","Dresden"],["Sachsen-Anhalt","Magdeburg"],["Nordrhein-Westfalen","Düsseldorf"],["Niedersachsen","Hannover"],["Bremen","Bremen"],["Schleswig-Holstein","Kiel"],["Hamburg","Hamburg"],["Mecklenburg-Vorpommern","Schwerin"],["Berlin","Berlin"],["Brandenburg","Potsdam"]];
+const NL=[["Dänemark","Kopenhagen"],["Polen","Warschau"],["Tschechien","Prag"],["Österreich","Wien"],["Schweiz","Bern"],["Frankreich","Paris"],["Luxemburg","Luxemburg"],["Belgien","Brüssel"],["Niederlande","Amsterdam"]];
+const T=[
+{id:"basis",icon:"🧭",title:"Basiswissen Deutschland",read:[
+["Das Land","Deutschland heißt offiziell Bundesrepublik Deutschland (BRD). Es liegt in Europa und ist dort eines der größten Länder."],
+["Zahlen","Fläche: 357.386 km². Einwohner: 83,02 Millionen. 16 Bundesländer. 9 Nachbarländer."],
+["Geschichte","Die Bundesrepublik wurde 1949 gegründet. 1990 kam die Wiedervereinigung."],
+["Natur","Im Norden liegen Nordsee und Ostsee. Höchster Berg: Zugspitze (2962 m). Größter See: Bodensee. Längster Fluss in Deutschland: Rhein. Weitere Flüsse: Donau, Main, Elbe, Mosel."],
+["Städte und Politik","Hauptstadt ist Berlin. Große Städte: Berlin, Hamburg, München, Köln, Frankfurt am Main, Stuttgart. Bundeskanzler: Friedrich Merz, er leitet die Regierung. Bundespräsident: Frank-Walter Steinmeier, er vertritt Deutschland, empfängt Staatsgäste und unterschreibt Gesetze."]],
+q:[["Wann wurde die Bundesrepublik gegründet?","1949","1990","1961"],["Wie groß ist Deutschland?","357.386 km²","83.020 km²","35.738 km²"],["Wie viele Menschen leben in Deutschland?","83,02 Millionen","16 Millionen","830 Millionen"],["Wie heißt der höchste Berg?","Zugspitze","Feldberg","Brocken"],["Welcher ist der größte See?","Bodensee","Chiemsee","Ostsee"],["Welcher ist der längste Fluss in Deutschland?","Rhein","Main","Mosel"],["Wer ist Bundeskanzler?","Friedrich Merz","Frank-Walter Steinmeier","Cem Özdemir"],["Wer ist Bundespräsident?","Frank-Walter Steinmeier","Friedrich Merz","Cem Özdemir"],["Welche Meere liegen im Norden?","Nordsee und Ostsee","Mittelmeer und Nordsee","Ostsee und Schwarzes Meer"]]},
+{id:"laender",icon:"🏰",title:"16 Bundesländer",pairs:BL,label:["Bundesland","Hauptstadt"],read:[
+["Ein Bundesstaat","Deutschland besteht aus 16 Bundesländern. Sie sind gleichberechtigt und dürfen vieles selbst regeln."],
+["Republik","Republik bedeutet: Das Volk wählt seine Regierung. Es gibt keinen König und keinen Kaiser."],
+["Besonderes","Die 3 Stadtstaaten sind Berlin, Hamburg und Bremen. Die anderen sind Flächenstaaten. Bayern hat die größte Fläche. In Nordrhein-Westfalen leben die meisten Menschen."]],
+q:[["Welche drei sind Stadtstaaten?","Berlin, Hamburg, Bremen","Berlin, München, Hamburg","Bremen, Köln, Berlin"],["Welches Bundesland ist flächenmäßig am größten?","Bayern","Niedersachsen","Baden-Württemberg"],["Wo leben die meisten Menschen?","Nordrhein-Westfalen","Bayern","Berlin"],["Was bedeutet Republik?","Das Volk wählt seine Regierung","Ein König regiert","Jede Stadt ist ein Staat"]]},
+{id:"nachbarn",icon:"🗺️",title:"9 Nachbarländer",pairs:NL,label:["Nachbarland","Hauptstadt"],read:[
+["Einmal rundherum","Im Norden: Dänemark. Im Osten: Polen und Tschechien. Im Süden: Österreich und Schweiz. Im Westen: Frankreich, Luxemburg, Belgien und Niederlande."]],
+q:[["Wie viele Nachbarländer hat Deutschland?","9","16","7"],["Welches Land liegt im Norden?","Dänemark","Österreich","Belgien"]]},
+{id:"flagge",icon:"🚩",title:"Flagge und Wappen",flag:true,read:[
+["Flagge","Drei gleich breite, waagrechte Streifen: oben Schwarz, in der Mitte Rot, unten Gold. Wegen der drei Farben heißt sie Trikolore."],
+["Seit wann?","Die Farben stehen seit 1848 für den deutschen Staat, aber mit Unterbrechungen."],
+["Wappen","Ein schwarzer Adler mit einem Kopf auf goldenem Grund. Schnabel und Krallen sind rot. Der Adler steht für Mut, Freiheit und Stärke. Auch Karl der Große hatte einen einköpfigen Adler."]],
+q:[["Welche Farbe ist oben?","Schwarz","Rot","Gold"],["Seit wann gibt es die Farben für den deutschen Staat?","1848","1949","1990"],["Welche Farbe haben Schnabel und Krallen?","Rot","Gold","Schwarz"],["Wofür steht der Adler?","Mut, Freiheit und Stärke","Fleiß, Glück und Ruhe","Wald, Wasser und Berge"],["Welcher bekannte Herrscher hatte den Adler?","Karl der Große","Kaiser Nero","König Artus"]]},
+{id:"bw",icon:"🦌",title:"Baden-Württemberg",read:[
+["Lage","Baden-Württemberg liegt im Südwesten. Dort leben über 10 Millionen Menschen. Es ist das drittgrößte Bundesland. Hauptstadt: Stuttgart."],
+["Entstehung","1952 haben sich die Landesteile zusammengeschlossen, vor allem Baden und Württemberg."],
+["Wappen","Drei Stauferlöwen. Sie werden vom württembergischen Hirsch und vom badischen Greif gehalten."],
+["Nachbarn","Bundesländer: Bayern, Hessen, Rheinland-Pfalz. Außerdem grenzt es an Frankreich und die Schweiz und liegt am Bodensee gegenüber von Österreich."],
+["Regierung","Ministerpräsident ist Cem Özdemir von Bündnis 90/Die Grünen."]],
+q:[["Wann entstand Baden-Württemberg?","1952","1949","1990"],["Wie heißt die Hauptstadt?","Stuttgart","Karlsruhe","Mannheim"],["Welche Tiere halten das Wappen?","Hirsch und Greif","Adler und Löwe","Pferd und Bär"],["Wie viele Stauferlöwen sind im Wappen?","3","2","4"],["Welches Bundesland grenzt NICHT an Baden-Württemberg?","Thüringen","Hessen","Rheinland-Pfalz"],["Wer ist Ministerpräsident?","Cem Özdemir","Friedrich Merz","Frank-Walter Steinmeier"]]},
+{id:"einheit",icon:"🧱",title:"3. Oktober 1990",read:[
+["1. Der Feiertag","Der 3. Oktober ist seit 1990 Nationalfeiertag. Wir feiern die Wiedervereinigung: den Tag der Deutschen Einheit."],
+["2. Die Teilung","Deutschland verlor den Zweiten Weltkrieg. Die Siegermächte teilten das Land, 1949 entstanden zwei Staaten: im Westen die Bundesrepublik Deutschland (BRD), im Osten die Deutsche Demokratische Republik (DDR). Später trennte eine Mauer das Land und auch Berlin. Soldaten und Stacheldraht bewachten sie."],
+["3. Leben in der DDR","Es gab weniger Waren. Auf ein Auto (den Trabi) wartete man viele Jahre. Die Stasi (Staatssicherheit) überwachte die Menschen. Man durfte nicht frei reden und den Beruf nicht frei wählen. Viele flohen heimlich: durch Tunnel, mit Flugzeugen oder mit dem Heißluftballon. Das war sehr gefährlich."],
+["4. Die Öffnung","Viele Menschen demonstrierten (Montagsdemonstrationen). Im Herbst 1989 wurde die Grenze geöffnet. Am 3. Oktober 1990 wurde Deutschland wiedervereint."],
+["5. Die Feier","Schulen und Läden sind zu. Jedes Jahr gibt es in einer anderen Stadt eine große Feier. 2026 war sie in Bremen."]],
+q:[["Was geschah am 3. Oktober 1990?","Deutschland wurde wiedervereint","Die Mauer wurde gebaut","Die Grenze wurde geöffnet"],["Wie hieß der Staat im Osten?","DDR","BRD","EU"],["Was heißt DDR?","Deutsche Demokratische Republik","Deutsches Demokratisches Reich","Deutsche Direkte Regierung"],["Wie viele Jahre war Deutschland geteilt (1949 bis 1990)?","41","31","51"],["Durch welche Stadt verlief die Mauer?","Berlin","Hamburg","Bremen"],["Was ist ein Trabi?","Ein Auto","Ein Zug","Ein Soldat"],["Was bedeutet Stasi?","Staatssicherheit","Stadtsicherheit","Staatssieger"],["Warum wollten viele die DDR verlassen?","Wenig Freiheit, wenig Waren, getrennte Familien","Das Wetter war schlecht","Es gab keine Schulen"],["Wann wurde die Grenze geöffnet?","Herbst 1989","Frühling 1990","Sommer 1961"],["Wo war die Einheitsfeier 2026?","Bremen","Stuttgart","Berlin"]]}
+];
+
+const m=document.getElementById('m');let stars={};try{stars=JSON.parse(localStorage.getItem('deutschland-expedition')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('deutschland-expedition',JSON.stringify(stars))}catch(e){}};
+const el=(tag,txt,cls,fn)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;if(fn)e.onclick=fn;return e};
+const add=(...a)=>{const e=el(...a);m.appendChild(e);return e};
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function home(){m.innerHTML='';scrollTo(0,0);add('button','← Zur Kompass-Quest','',()=>{location.href='../'});add('h1','🐉 Die Deutschland-Expedition');add('p','Wähle eine Station. Erst lesen, dann Karten, dann Quiz. Sammle 3 Sterne pro Station!');
+T.forEach(t=>add('button',t.icon+' '+t.title+'  '+'⭐'.repeat(stars[t.id]||0),'',()=>view(t,'read')));
+add('button','🏆 Großes Abschluss-Quiz (20 Fragen)','main',()=>quiz({id:'alle',title:'Abschluss-Quiz',q:mix(T.flatMap(allQ)).slice(0,20)},null))}
+const allQ=t=>[...t.q,...(t.pairs||[]).filter(p=>p[0]!==p[1]).map(p=>['Hauptstadt von '+p[0]+'?',p[1],...mix(t.pairs.filter(x=>x!==p).map(x=>x[1])).slice(0,2)])];
+function head(t,mode){m.innerHTML='';scrollTo(0,0);add('button','← Alle Stationen','',home);add('h2',t.icon+' '+t.title);
+const r=add('div',null,'row');const modes=[['read','📖 Lesen'],['cards','🃏 Karten'],['quiz','❓ Quiz']];if(t.pairs)modes.push(['write','✏️ Schreiben']);
+modes.forEach(([k,n])=>r.appendChild(el('button',n,k===mode?'on':'',()=>view(t,k))))}
+function view(t,mode){head(t,mode);if(mode==='read')read(t);else if(mode==='cards')cards(t);else if(mode==='write')write(t);else quiz({...t,q:mix(allQ(t)).slice(0,10)},t)}
+function read(t){if(t.flag){const f=add('div',null,'box flag');['#000','#d00','#fc0'].forEach(c=>{const d=el('div');d.style.background=c;f.appendChild(d)})}
+t.read.forEach(([h,p])=>{const b=add('div',null,'box');b.appendChild(el('h3',h));b.appendChild(el('p',p))});
+if(t.pairs){const b=add('div',null,'box'),tb=el('table');b.appendChild(tb);[t.label,...t.pairs].forEach((p,i)=>{const tr=tb.insertRow();p.forEach(v=>{const c=tr.insertCell();c.textContent=v;if(!i)c.style.fontWeight='bold'})})}
+add('button','Weiter zu den Karten →','main',()=>view(t,'cards'))}
+function cards(t){let pile=mix(t.pairs?t.pairs.map(p=>['Hauptstadt von '+p[0]+'?',p[1]]).concat(t.q.map(q=>[q[0],q[1]])):t.q.map(q=>[q[0],q[1]])).filter(c=>!c[0].includes('NICHT'));const total=pile.length;const area=add('div');
+const show=()=>{area.innerHTML='';if(!pile.length){area.appendChild(el('div','🎉 Alle '+total+' Karten gewusst!','box card'));area.appendChild(el('button','Weiter zum Quiz →','main',()=>view(t,'quiz')));return}
+const[c,a]=pile[0];let back=false;area.appendChild(el('p','Noch '+pile.length+' Karten · Tippe zum Umdrehen','small'));
+const k=el('button',c,'card',()=>{back=!back;k.textContent=back?a:c;k.classList.toggle('good',back)});area.appendChild(k);
+const r=el('div',null,'row');r.appendChild(el('button','🔁 Nochmal','',()=>{pile.push(pile.shift());show()}));r.appendChild(el('button','✅ Gewusst','',()=>{pile.shift();show()}));area.appendChild(r)};show()}
+function quiz(set,t){if(!t){m.innerHTML='';scrollTo(0,0);add('button','← Alle Stationen','',home);add('h2','🏆 '+set.title)}
+const area=add('div');let i=0,ok=0;const show=()=>{area.innerHTML='';if(i>=set.q.length){const q=ok/set.q.length,s=q>=.9?3:q>=.7?2:q>=.5?1:0;if(t){stars[t.id]=Math.max(s,stars[t.id]||0);save()}
+area.appendChild(el('div',ok+' von '+set.q.length+' richtig '+'⭐'.repeat(s),'box card'));area.appendChild(el('button','Nochmal','main',()=>t?view(t,'quiz'):home()));area.appendChild(el('button','Zu den Stationen','',home));return}
+const[f,right,...wrong]=set.q[i];area.appendChild(el('p','Frage '+(i+1)+' von '+set.q.length,'small'));area.appendChild(el('div',f,'box'));let done=false;
+mix([right,...wrong]).forEach(o=>{const b=el('button',o,'',()=>{if(done)return;done=true;if(o===right){ok++;b.className='good'}else{b.className='bad';[...area.querySelectorAll('button')].find(x=>x.textContent===right).className='good'}
+area.appendChild(el('button','Weiter →','main',()=>{i++;show()}))});area.appendChild(b)})};show()}
+function write(t){let pile=mix(t.pairs.flatMap(p=>[['Schreibe die Hauptstadt von '+p[0]+':',p[1]],['Zu der Hauptstadt '+p[1]+' gehört welches Land?',p[0]]]));let i=0;const area=add('div');
+const show=()=>{area.innerHTML='';const[f,a]=pile[i%pile.length];area.appendChild(el('div',f,'box'));const inp=el('input');inp.autocomplete='off';inp.spellcheck=false;inp.setAttribute('autocorrect','off');area.appendChild(inp);const out=el('div');
+const check=()=>{const good=inp.value.trim()===a;out.className='box '+(good?'good':'bad');out.textContent=good?'Richtig geschrieben! 🎉':'So schreibt man es: '+a};
+inp.onkeydown=e=>{if(e.key==='Enter')check()};area.appendChild(el('button','Prüfen','main',check));area.appendChild(out);area.appendChild(el('button','Nächstes Wort →','',()=>{i++;show()}))};show()}
+home();
+</script></body></html>
