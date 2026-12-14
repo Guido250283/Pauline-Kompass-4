@@ -522,6 +522,7 @@ function showMap(){leaveGame();if(!S.name)return showStart();window.scrollTo(0,0
   let path=`M${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i];path+=` C${x0} ${y0+gapY/2}, ${x1} ${y1-gapY/2}, ${x1} ${y1}`;}
   app.innerHTML=topbar()+`<div class="lead"><h1 style="font-size:30px">Das Reich Kompassia</h1><div>Kompass-Splitter: <b>${sp} / 8</b> ${'🔷'.repeat(sp)}${'▫️'.repeat(8-sp)}</div></div>
 <div class="row" style="margin-top:10px"><button class="btn sec wide" onclick="showArcade()">🎮 Zauber-Arkade${(S.playMs||0)>0?' · ⏳ '+fmtMs(S.playMs):' · 💎 '+wallet()}</button></div>
+<div class="row" style="margin-top:10px"><button class="btn wide" onclick="location.href='deutschland/'">🌍 Sachkunde: Deutschland-Expedition</button></div>
 <div class="legend"><span class="lm">Mathe</span><span class="ld">Deutsch</span></div>
 <div class="map" style="height:${H}px"><svg class="path" viewBox="0 0 100 ${H}" preserveAspectRatio="none"><path d="${path}" fill="none" stroke="#fde9b0" stroke-opacity=".55" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
 ${nodes.map((n,i)=>{const st=S.regions[n.id]?.stars||0;const cls=n.final?('final'+(unlocked?'':' locked')):(n.subj==='M'?'m':'d');
