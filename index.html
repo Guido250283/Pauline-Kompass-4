@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Paulines Kompass-Quest</title>
+<title>Paulines Lernreich</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Kompass-Quest">
+<meta name="apple-mobile-web-app-title" content="Lernreich">
 <meta name="theme-color" content="#140d33">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -507,8 +507,8 @@ function topbar(){const {cur,next}=level();const pct=next?Math.round((S.gems-cur
 function sparkle(x,y,n=14){const em=['✨','💎','⭐','🌟'];for(let i=0;i<n;i++){const s=document.createElement('div');s.className='spark';s.textContent=em[i%em.length];s.style.left=x+'px';s.style.top=y+'px';const a=Math.random()*Math.PI*2,d=60+Math.random()*90;s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),1000);}}
 
 /* ============ Start ============ */
-function showStart(){let sel=S.pet;app.innerHTML=`<div class="lead"><h1>Kompass-Quest</h1><div>Das Abenteuer im Reich Kompassia</div></div>
-<div class="card"><h2>Willkommen, junge Heldin!</h2><p class="q">Der magische Kompass des Reiches ist in acht Splitter zerbrochen. Nur wer Rätsel aus <b>Mathe</b> und <b>Deutsch</b> löst, kann ihn wieder zusammensetzen.</p>
+function showStart(){let sel=S.pet;app.innerHTML=`<div class="lead"><h1>Paulines Lernreich</h1><div>Üben, Punkte sammeln und spielen</div></div>
+<div class="card"><h2>Willkommen, junge Heldin!</h2><p class="q">Hier übst du Mathe-Grundlagen und Sachkunde. Für jeden Stern bekommst du Kristalle und Spielzeit für die Zauber-Arkade.</p>
 <label class="q"><b>Wie heißt du?</b></label><input class="ans" id="nm" value="${esc(S.name||'Pauline')}" maxlength="20" autocomplete="off">
 <p class="q" style="margin-top:14px"><b>Wähle deinen Begleiter:</b></p><div class="pets">${PETS.map((p,i)=>`<div class="petopt ${i===sel?'sel':''}" data-i="${i}"><span>${p.e}</span>${p.n} <small>(${p.t})</small></div>`).join('')}</div>
 <div class="row"><button class="btn wide" id="go">Abenteuer beginnen ✨</button></div></div>`;
@@ -516,21 +516,14 @@ function showStart(){let sel=S.pet;app.innerHTML=`<div class="lead"><h1>Kompass-
   $('#go').onclick=()=>{S.name=$('#nm').value.trim()||'Pauline';S.pet=sel;save();showMap();};}
 
 /* ============ Karte ============ */
-function showMap(){leaveGame();if(!S.name)return showStart();window.scrollTo(0,0);const nodes=[...REGIONS,{id:'final',name:'Turm des Großen Kompass',icon:'🧭',final:true}];
-  const xs=[28,72,30,70,28,72,30,70,50],gapY=150,H=nodes.length*gapY+20;const sp=splinters(),unlocked=sp>=8;
-  const pts=nodes.map((n,i)=>[xs[i],i*gapY+50]);
-  let path=`M${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i];path+=` C${x0} ${y0+gapY/2}, ${x1} ${y1-gapY/2}, ${x1} ${y1}`;}
-  app.innerHTML=topbar()+`<div class="lead"><h1 style="font-size:30px">Das Reich Kompassia</h1><div>Kompass-Splitter: <b>${sp} / 8</b> ${'🔷'.repeat(sp)}${'▫️'.repeat(8-sp)}</div></div>
-<div class="row" style="margin-top:10px"><button class="btn sec wide" onclick="showArcade()">🎮 Zauber-Arkade${(S.playMs||0)>0?' · ⏳ '+fmtMs(S.playMs):' · 💎 '+wallet()}</button></div>
-<div class="row" style="margin-top:10px"><button class="btn wide" onclick="location.href='deutschland/'">🌍 Sachkunde: Deutschland-Expedition</button></div>
-<div class="legend"><span class="lm">Mathe</span><span class="ld">Deutsch</span></div>
-<div class="map" style="height:${H}px"><svg class="path" viewBox="0 0 100 ${H}" preserveAspectRatio="none"><path d="${path}" fill="none" stroke="#fde9b0" stroke-opacity=".55" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
-${nodes.map((n,i)=>{const st=S.regions[n.id]?.stars||0;const cls=n.final?('final'+(unlocked?'':' locked')):(n.subj==='M'?'m':'d');
-  return `<div class="node ${cls}" style="left:${xs[i]}%;top:${i*gapY+8}px" data-id="${n.id}"><div class="disc">${n.final&&!unlocked?'🔒':n.icon}</div><b>${n.name}</b>${n.final?`<div class="subj">${unlocked?(S.finalDone?'⭐ bezwungen!':'Bereit für die letzte Prüfung!'):'Sammle alle 8 Splitter'}</div>`:`<div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div><div class="subj">${questSaved(n.id)?`▶ angefangen (${Math.min(questSaved(n.id).res.length+1,questSaved(n.id).n)}/${questSaved(n.id).n})`:(n.subj==='M'?'Mathe':'Deutsch')}</div>`}</div>`;}).join('')}</div>
-${healCount()?`<div class="card"><h2>🌿 Quelle der Wiederholung</h2><div class="speech"><div class="p">${pet().e}</div><div class="bubble">Hier warten <b>${healCount()} Aufgabenarten</b>, bei denen du noch gestolpert bist. Wer sie hier löst, macht sie für immer zu seinen Stärken!</div></div><div class="row"><button class="btn wide" onclick="startQuest('heal')">Stolpersteine üben 🌿</button></div></div>`:''}
-<div class="card"><h2>🎓 Probe-Kompass</h2><p class="q">Wie im echten Test: 11 Aufgaben, 30 Minuten, keine Tipps. Am Ende siehst du alle Lösungen.</p><div class="row"><button class="btn sec" onclick="startQuest('probeM')">Mathe-Probe</button><button class="btn sec" onclick="startQuest('probeD')">Deutsch-Probe</button></div></div>
-<div class="row"><button class="btn ghost wide" style="color:#fde9b0;border-color:#fde9b088" onclick="showParents()">👪 Für Eltern: Fortschritt ansehen</button></div>`;
-  app.querySelectorAll('.node').forEach(el=>el.onclick=()=>{const id=el.dataset.id;if(id==='final'){if(!unlocked)return toast(`${pet().n}: „Der Turm ist noch verschlossen. Sammle zuerst alle 8 Splitter!“`);return startQuest('final');}showRegion(id);});}
+function showMap(){leaveGame();if(!S.name)return showStart();window.scrollTo(0,0);
+  let ex={},ms={};try{ex=JSON.parse(localStorage.getItem('deutschland-expedition')||'{}')}catch(e){}try{ms=JSON.parse(localStorage.getItem('mathe-grundlagen')||'{}')}catch(e){}
+  const exS=Object.values(ex).reduce((a,b)=>a+(+b||0),0),maS=Object.values(ms.stars||{}).reduce((a,b)=>a+(+b||0),0);
+  app.innerHTML=topbar()+`<div class="lead"><h1 style="font-size:32px">Paulines Lernreich</h1><div>Lernen bringt 💎 und Spielzeit für die Zauber-Arkade</div></div>
+<div class="card"><h2>🔢 Mathe-Grundlagen</h2><p class="q">Eimer 1: <b>Das Einmaleins</b> mit Erklärvideos, Training und Blitzrechnen.<br><small>⭐ ${maS} von 10 Reihen gemeistert</small></p><div class="row"><button class="btn wide" onclick="location.href='mathe/'">Einmaleins üben</button></div></div>
+<div class="card"><h2>🌍 Sachkunde: Deutschland-Expedition</h2><p class="q">Videos, Karteikarten, Quiz und der Kompass-Fuchs als KI-Tutor.<br><small>⭐ ${exS} Sterne gesammelt</small></p><div class="row"><button class="btn wide" onclick="location.href='deutschland/'">Zur Expedition</button></div></div>
+<div class="card"><h2>🎮 Zauber-Arkade</h2><p class="q">Kleine Spiele. Für Sterne bekommst du 💎 und Spielzeit.</p><div class="row"><button class="btn sec wide" onclick="showArcade()">Spielen${(S.playMs||0)>0?' · ⏳ '+fmtMs(S.playMs):' · 💎 '+wallet()}</button></div></div>
+<div class="row"><button class="btn ghost wide" style="color:#fde9b0;border-color:#fde9b088" onclick="showParents()">👪 Für Eltern: Fortschritt ansehen</button></div>`;}
 
 function toast(msg){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card"><div class="speech"><div class="p">${pet().e}</div><div class="bubble">${msg}</div></div><div class="row"><button class="btn wide">OK</button></div></div>`;m.querySelector('button').onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove();};document.body.appendChild(m);}
 
@@ -739,7 +732,7 @@ function endQuest(){clearInterval(Q.timerId);window.scrollTo(0,0);if(S.quests)de
   if(Q.probe){S.probes.push({k:Q.kind,d:today(),ok,n});const earnP=5*60000;addPlay(earnP);save();
     app.innerHTML=topbar()+`<div class="card"><h2>${Q.title}: Auswertung</h2><div class="bigstars">${ok} / ${n}</div><p class="q" style="text-align:center">${ok>=9?'Hervorragend, du bist bestens vorbereitet!':ok>=6?'Gut gemacht! Schau dir die Fehler genau an.':'Übe die Bereiche auf der Karte noch etwas. Du schaffst das!'}</p>${earnHtml(earnP)}${ok<n?`<p class="small" style="text-align:center">Deine Fehler-Aufgaben warten jetzt in der <b>Quelle der Wiederholung</b> auf der Karte.</p>`:''}
 ${Q.tasks.map((t,k)=>`<div class="review"><b>${Q.res[k]?'✅':'❌'} Aufgabe ${k+1}</b> <span class="tag">${t.skill}</span><div class="q" style="font-size:16px">${t.q.replace(/<div class="textbox">[\s\S]*?<\/div>/,'<i>(Lesetext)</i> ')}</div>${t.type==='choice'?`<div>Richtige Antwort: <b>${t.options[t.answer]}</b></div>`:''}<div class="small">${t.sol}</div>${!Q.res[k]&&LESSON[t.skill]?`<details><summary class="small"><b>📖 Erklärung zum Thema</b></summary><div class="small">${LESSON[t.skill].learn}</div></details>`:''}</div>`).join('')}
-<div class="row"><button class="btn wide" onclick="showMap()">Zur Karte</button></div></div>`;return;}
+<div class="row"><button class="btn wide" onclick="showMap()">Zurück zum Lernreich</button></div></div>`;return;}
   const twinLine=twinsAll?`<p class="small">Übungsaufgaben: ${twinsOk} von ${twinsAll} geschafft${twinsOk?' – stark, dass du drangeblieben bist!':''}</p>`:'';
   if(Q.kind==='heal'){const earnH=ok>=3?3*60000:0;addPlay(earnH);save();app.innerHTML=topbar()+`<div class="card" style="text-align:center"><div style="font-size:56px">🌿</div><h2>Gut geübt!</h2><p class="q">${ok} von ${n} richtig.</p>${twinLine}<p class="q">${healCount()?`Noch ${healCount()} Stolperstein-${healCount()===1?'Art':'Arten'} in der Quelle.`:'Die Quelle ist leer – alle Stolpersteine geschafft! 🎉'}</p>${earnHtml(earnH)}<div class="row">${healCount()?`<button class="btn" onclick="startQuest('heal')">Weiter üben</button>`:''}<button class="btn sec" onclick="showMap()">Zur Karte</button></div></div>`;if(ok)setTimeout(()=>sparkle(innerWidth/2,180,15),200);return;}
   if(Q.kind==='final'){const win=ok>=7;if(win){S.finalDone=true;S.gems+=20;addPlay(10*60000);save();}
@@ -947,16 +940,14 @@ function gameOver(score,timeUp){const s=G;if(!s||s.over)return;s.over=true;stopG
 function showParents(){leaveGame();window.scrollTo(0,0);const sk=Object.entries(S.stats).sort((a,b)=>a[1].ok/a[1].all-b[1].ok/b[1].all);
   app.innerHTML=topbar()+`<div class="card"><h2>👪 Für Eltern</h2><p class="small">Der Fortschritt wird nur auf diesem Gerät im Browser gespeichert.</p>
 <h3 class="medieval">Bereiche (schwächste zuerst)</h3>${sk.length?sk.map(([k,v])=>{const p=Math.round(v.ok/v.all*100);return `<div class="stat"><span>${k}</span><span style="display:flex;align-items:center">${v.ok}/${v.all} (${p} %)<span class="mini"><span style="width:${p}%"></span></span></span></div>`;}).join(''):'<p class="small">Noch keine Aufgaben gelöst.</p>'}
-<h3 class="medieval">Aufgabenvorrat</h3>${(()=>{const p=poolStats();return `<div class="stat"><span>Deutsch-Aufgaben &amp; Lesetexte gelöst</span><span>${p.sol} von ${p.all}</span></div><p class="small">Gelöste Aufgaben kommen erst wieder, wenn alle anderen einer Liste dran waren. Mathe-Aufgaben bekommen immer neue Zahlen.</p>`;})()}
-<h3 class="medieval">Orte</h3>${REGIONS.map(r=>`<div class="stat"><span>${r.icon} ${r.name}</span><span>${'⭐'.repeat(S.regions[r.id]?.stars||0)||'–'} · ${S.regions[r.id]?.plays||0}× gespielt</span></div>`).join('')}
-<h3 class="medieval">Zauber-Arkade</h3><div class="stat"><span>Spielzeit-Guthaben</span><span>${fmtMs(S.playMs||0)}</span></div><div class="stat"><span>Kristalle verdient / ausgegeben</span><span>${S.gems} / ${S.spent||0}</span></div>${GAMES.map(g=>`<div class="stat"><span>${g.icon} ${g.name}</span><span>Rekord: ${(S.high||{})[g.id]??'–'}</span></div>`).join('')}<p class="small">Spielzeit gibt es für Quests (2 Min. pro Stern), die Quelle der Wiederholung (3 Min.), Probe-Tests (5 Min.) und die Endprüfung (10 Min.). Ohne Spielzeit kostet eine Runde 10 💎.</p>
+<h3 class="medieval">Mathe-Grundlagen (Einmaleins)</h3>${(()=>{let ms={st:{}};try{ms=JSON.parse(localStorage.getItem('mathe-grundlagen')||'{}')}catch(e){}const rows=[];for(let n=1;n<=10;n++){let a=0,b=0;for(let k=1;k<=10;k++){const q=(ms.st||{})[Math.min(n,k)+'x'+Math.max(n,k)]||[0,0];a+=q[0];b+=q[1]}rows.push(`<div class="stat"><span>${n}er-Reihe${(ms.stars||{})[n]?' ⭐':''}</span><span>${b?a+'/'+b+' ('+Math.round(a/b*100)+' %)':'–'}</span></div>`)}return rows.join('')+`<div class="stat"><span>Blitz-Rekord</span><span>${ms.best||'–'}</span></div>`})()}
+<h3 class="medieval">Deutschland-Expedition</h3>${(()=>{let e={};try{e=JSON.parse(localStorage.getItem('deutschland-expedition')||'{}')}catch(x){}const k=Object.entries(e);return k.length?k.map(([a,b])=>`<div class="stat"><span>${a}</span><span>${'⭐'.repeat(b)||'–'}</span></div>`).join(''):'<p class="small">Noch kein Quiz gemacht.</p>'})()}
+<h3 class="medieval">Zauber-Arkade</h3><div class="stat"><span>Spielzeit-Guthaben</span><span>${fmtMs(S.playMs||0)}</span></div><div class="stat"><span>Kristalle verdient / ausgegeben</span><span>${S.gems} / ${S.spent||0}</span></div>${GAMES.map(g=>`<div class="stat"><span>${g.icon} ${g.name}</span><span>Rekord: ${(S.high||{})[g.id]??'–'}</span></div>`).join('')}<p class="small">Spielzeit gibt es für jeden neuen Stern in den Mathe-Grundlagen und in der Deutschland-Expedition (2 Min. und 3 💎 pro Stern) und beim Blitzrechnen. Ohne Spielzeit kostet eine Runde 10 💎.</p>
 <h3 class="medieval">Spielstand übertragen</h3><p class="small">Zum Umziehen vom Browser in die App auf dem Startbildschirm oder auf ein anderes Gerät: Code kopieren, am neuen Ort einfügen und laden. Der Code ist auch ein gutes Backup.</p>
 <div class="row"><button class="btn sec wide" id="expBtn">📋 Spielstand-Code kopieren</button></div>
 <textarea id="codeBox" class="ans" rows="3" style="font-size:14px;margin-top:10px;resize:vertical" placeholder="Hier einen Spielstand-Code einfügen …" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
 <div class="row"><button class="btn wide" id="impBtn">Code laden</button></div><div id="codeMsg" class="fb"></div>
-<h3 class="medieval">Probe-Tests</h3>${S.probes.length?S.probes.slice(-8).reverse().map(p=>`<div class="stat"><span>${p.k==='probeM'?'Mathe':'Deutsch'} · ${p.d}</span><span>${p.ok} / ${p.n}</span></div>`).join(''):'<p class="small">Noch kein Probe-Test.</p>'}
-<p class="small" style="margin-top:12px">Die Aufgaben sind eigene Übungsaufgaben im Stil der Kompass-4-Kompetenzmessung (Klasse 4, Baden-Württemberg), keine Originalaufgaben des IBBW. Rechenaufgaben werden bei jedem Start neu erzeugt.</p>
-<div class="row"><button class="btn sec" onclick="showStart()">Name / Begleiter ändern</button><button class="btn ghost" id="rst">Fortschritt löschen</button></div><div class="row"><button class="btn wide" onclick="showMap()">Zur Karte</button></div></div>`;
+<div class="row"><button class="btn sec" onclick="showStart()">Name / Begleiter ändern</button><button class="btn ghost" id="rst">Fortschritt löschen</button></div><div class="row"><button class="btn wide" onclick="showMap()">Zurück zum Lernreich</button></div></div>`;
   const cmsg=(c,h)=>{const m=$('#codeMsg');m.className='fb show '+c;m.innerHTML=h;};
   $('#expBtn').onclick=async()=>{const code='KQ1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));const box=$('#codeBox');
     try{await navigator.clipboard.writeText(code);cmsg('good','✅ Code kopiert! Öffne jetzt die App am neuen Ort, gehe in den Elternbereich, füge den Code ein und tippe auf „Code laden“.');}

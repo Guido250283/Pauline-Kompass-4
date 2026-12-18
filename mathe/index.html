@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mathe-Grundlagen</title>
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#eef1f8;color:#1c2748;font-size:18px;line-height:1.5}
+main{max-width:640px;margin:0 auto;padding:16px 14px 60px}h1{font-size:1.5rem;margin:6px 0 14px}h2{font-size:1.25rem;margin:10px 0}
+button{font:inherit;border:0;border-radius:14px;padding:13px 16px;background:#fff;color:inherit;box-shadow:0 2px 6px #0002;cursor:pointer;width:100%;text-align:left;margin:6px 0}
+button:disabled{opacity:.5}.row{display:flex;gap:8px;flex-wrap:wrap}.row button{text-align:center;padding:12px 4px;font-size:.95rem;flex:1;min-width:60px}
+.on,.main{background:#2f4a9e;color:#fff}.box{background:#fff;border-radius:16px;padding:14px 18px;margin:10px 0;box-shadow:0 2px 6px #0001}.box h3{margin:0 0 4px;font-size:1.05rem;color:#2f4a9e}.box p{margin:0}
+.good{background:#c9f0d2}.bad{background:#ffd5cf}.big{font-size:2.4rem;text-align:center;padding:26px 10px;font-weight:800}
+input{font:inherit;font-size:1.6rem;width:100%;padding:12px;border-radius:12px;border:2px solid #2f4a9e;text-align:center}
+.small{font-size:.9rem;opacity:.75}table{width:100%;border-collapse:collapse}td{padding:4px 8px;border-bottom:1px solid #ddd}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.grid button{text-align:center;padding:10px 0;margin:0}
+.bar{height:10px;border-radius:6px;background:#dfe5f5;overflow:hidden}.bar span{display:block;height:100%;background:#2f4a9e}
+video{width:100%;aspect-ratio:16/9;border-radius:12px;background:#1c2748}
+</style></head><body><main id="m"></main><script>
+const KEY='mathe-grundlagen';let D={stars:{},st:{},best:0,blitzRew:0};try{D=Object.assign(D,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const m=document.getElementById('m');
+const el=(tag,txt,cls,fn)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;if(fn)e.onclick=fn;return e};
+const add=(...a)=>{const e=el(...a);m.appendChild(e);return e};
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function reward(g){if(g<=0)return 0;try{const k='kompassQuest_v1';let S=JSON.parse(localStorage.getItem(k)||'null')||{name:'',pet:0,gems:0,regions:{},stats:{},streak:0,lastDay:'',finalDone:false,probes:[],mistakes:{}};S.gems=(S.gems||0)+3*g;S.playMs=(S.playMs||0)+2*60000*g;localStorage.setItem(k,JSON.stringify(S))}catch(e){return 0}return g}
+const VID=[['mal1','1. Was heißt mal? Reihen 2, 5, 10'],['mal2','2. Die 3er-, 4er- und 6er-Reihe'],['mal3','3. Die 7er-, 8er- und 9er-Reihe']];
+function tip(a,b){const[x,y]=a<=b?[a,b]:[b,a];
+ if(x===1)return a+' × '+b+' ist einfach '+Math.max(a,b)+'.';
+ if(x===10||y===10)return 'Mal 10: Hänge einfach eine Null an.';
+ if(x===2)return 'Mal 2 ist das Doppelte: '+y+' + '+y+' = '+2*y+'.';
+ if(x===5)return 'Die 5er-Reihe endet auf 0 oder 5. Rechne zuerst '+y+' × 10 = '+y*10+' und nimm die Hälfte.';
+ if(x===4)return 'Mal 4 ist das Doppelte vom Doppelten: '+y+' → '+2*y+' → '+4*y+'.';
+ if(x===9)return 'Mal 9: Rechne '+y+' × 10 = '+y*10+' und ziehe '+y+' ab.';
+ if(x===3)return 'Mal 3: '+y+' × 2 = '+2*y+', dazu noch einmal '+y+'.';
+ return 'Zerlege: '+x+' × '+y+' = 5 × '+y+' + '+(x-5)+' × '+y+' = '+5*y+' + '+(x-5)*y+'.'}
+function acc(n){let a=0,b=0;for(let k=1;k<=10;k++){const s=D.st[Math.min(n,k)+'x'+Math.max(n,k)]||[0,0];a+=s[0];b+=s[1]}return b?a/b:null}
+function rec(a,b,ok){const k=Math.min(a,b)+'x'+Math.max(a,b);const s=D.st[k]||[0,0];s[1]++;if(ok)s[0]++;D.st[k]=s;save()}
+function home(){m.innerHTML='';scrollTo(0,0);add('button','← Zur Startseite','',()=>{location.href='../'});add('h1','🔢 Mathe-Grundlagen');
+add('p','Eimer 1: Das Einmaleins. Wenn du das sicher kannst, wird alles andere in Mathe leichter!');
+add('button','🎬 Erklärvideos ansehen','',videos);add('button','🧮 Reihen üben (mit Sternen)','main',reihen);add('button','🎯 Schwächen üben','',()=>train(weak(),'Schwächen üben',null));
+add('button','⚡ Blitzrechnen (60 Sekunden)','',blitz);add('button','📋 Alle Reihen zum Nachschauen','',tafel);
+const tot=Object.values(D.stars).reduce((a,b)=>a+b,0);const b=add('div','Sterne: '+tot+' von 10 · Blitz-Rekord: '+D.best,'box small')}
+function videos(){m.innerHTML='';scrollTo(0,0);add('button','← Zurück','',home);add('h2','🎬 Erklärvideos');
+VID.forEach(([id,n])=>{const b=add('div',null,'box');b.appendChild(el('h3',n));const v=document.createElement('video');v.controls=true;v.setAttribute('playsinline','');v.preload='metadata';v.src='../videos/'+id+'.mp4';b.appendChild(v)})}
+function tafel(){m.innerHTML='';scrollTo(0,0);add('button','← Zurück','',home);add('h2','📋 Das Einmaleins');
+for(let n=2;n<=10;n++){const b=add('div',null,'box');b.appendChild(el('h3',n+'er-Reihe'));const t=el('table');b.appendChild(t);for(let k=1;k<=10;k++){const r=t.insertRow();r.insertCell().textContent=k+' × '+n;r.insertCell().textContent='= '+k*n}}}
+function reihen(){m.innerHTML='';scrollTo(0,0);add('button','← Zurück','',home);add('h2','🧮 Welche Reihe?');add('p','Bei 9 von 10 richtig bekommst du einen ⭐ und Punkte für die Spiele.','small');
+const g=add('div',null,'grid');for(let n=1;n<=10;n++){const a=acc(n);const lbl=n+'er'+(D.stars[n]?' ⭐':'');const b=el('button',lbl,a!=null&&a<.7?'bad':a>=.9?'good':'',()=>train(sets(n),n+'er-Reihe',n));g.appendChild(b)}
+add('button','🎲 Alles gemischt','main',()=>train(mix(allf()).slice(0,12),'Gemischt',null))}
+const allf=()=>{const r=[];for(let a=1;a<=10;a++)for(let b=1;b<=10;b++)r.push([a,b]);return r};
+const sets=n=>mix(Array.from({length:10},(_,i)=>Math.random()<.5?[n,i+1]:[i+1,n]));
+function weak(){const l=allf().map(([a,b])=>{const s=D.st[Math.min(a,b)+'x'+Math.max(a,b)]||[0,0];return{a,b,w:s[1]?(s[1]-s[0])/s[1]:.3,n:s[1]}}).sort((x,y)=>y.w-x.w||x.n-y.n);return mix(l.slice(0,14)).slice(0,10).map(x=>[x.a,x.b])}
+function train(list,title,stern){m.innerHTML='';scrollTo(0,0);add('button','← Zurück','',home);add('h2',title);
+let q=[...list],total=list.length,i=0,ok=0,first=new Set();const area=add('div');
+const show=()=>{area.innerHTML='';if(!q.length){const p=ok/total;let msg=ok+' von '+total+' beim ersten Versuch richtig';const box=el('div',msg,'box big '+(p>=.9?'good':''));area.appendChild(box);
+ if(stern&&p>=.9&&!D.stars[stern]){D.stars[stern]=1;save();reward(1);area.appendChild(el('div','⭐ Neuer Stern! +3 💎 und +2 Minuten Spielzeit für die Zauber-Arkade','box good'))}
+ else if(stern&&p<.9)area.appendChild(el('p','Für den Stern brauchst du 9 von 10. Schau dir die Tipps an und versuch es noch einmal!','small'));
+ area.appendChild(el('button','Nochmal','main',()=>train(stern?sets(stern):list,title,stern)));area.appendChild(el('button','Fertig','',home));return}
+ const[a,b]=q[0];area.appendChild(el('p','Noch '+q.length+' Aufgaben','small'));area.appendChild(el('div',a+' × '+b+' = ?','box big'));
+ const inp=el('input');inp.inputMode='numeric';inp.autocomplete='off';area.appendChild(inp);const fb=el('div',null,'box');fb.style.display='none';
+ const go=el('button','Prüfen','main',()=>{const v=parseInt(inp.value,10);if(isNaN(v))return;const right=v===a*b;const key=a+'x'+b;
+  if(right){if(!first.has(key+'#'+total)&&!q.retry)ok+=(q[0].r?0:1);rec(a,b,!q[0].r);q.shift();show();return}
+  rec(a,b,false);go.disabled=true;inp.disabled=true;fb.style.display='';fb.className='box bad';fb.textContent='Nicht ganz: '+a+' × '+b+' = '+a*b+'. '+tip(a,b);
+  const t=[a,b];t.r=true;q.shift();q.push(t);area.appendChild(el('button','Weiter','main',show))});
+ area.appendChild(go);area.appendChild(fb);inp.onkeydown=e=>{if(e.key==='Enter')go.click()};inp.focus()};show()}
+function blitz(){m.innerHTML='';scrollTo(0,0);add('button','← Zurück','',home);add('h2','⚡ Blitzrechnen');add('p','Wie viele Aufgaben schaffst du in 60 Sekunden? Bei 15, 25, 35 und 45 richtigen gibt es Punkte für die Spiele (jeweils einmal).','small');
+add('button','Los geht\'s!','main',()=>{m.innerHTML='';add('h2','⚡ Blitzrechnen');const tm=add('p','60','box big');const sc=add('p','Richtig: 0','small');const qq=add('div',null,'box big');const inp=add('input');inp.inputMode='numeric';inp.autocomplete='off';
+ let a,b,n=0,left=60,over=false;const nx=()=>{a=ri(1,10);b=ri(1,10);qq.textContent=a+' × '+b+' = ?';inp.value='';inp.focus()};nx();
+ inp.oninput=()=>{if(over)return;const v=parseInt(inp.value,10);if(v===a*b){n++;rec(a,b,true);sc.textContent='Richtig: '+n;nx()}else if(inp.value.length>=String(a*b).length){rec(a,b,false);inp.value='';inp.style.borderColor='#c33';setTimeout(()=>inp.style.borderColor='',250)}};
+ const iv=setInterval(()=>{left--;tm.textContent=left;if(left<=0){clearInterval(iv);over=true;inp.disabled=true;let g=0;for(const t of [15,25,35,45])if(n>=t&&D.blitzRew<t){D.blitzRew=t;g++}if(n>D.best)D.best=n;save();reward(g);
+  add('div','Geschafft: '+n+' richtig'+(n>=D.best?' (Rekord!)':''),'box good');if(g)add('div','🎮 +'+g*3+' 💎 und +'+g*2+' Minuten Spielzeit für die Zauber-Arkade','box good');add('button','Nochmal','main',blitz);add('button','Fertig','',home)}},1000)})}
+home()
+</script></body></html>

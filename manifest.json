@@ -1,7 +1,7 @@
 {
-  "name": "Kompass-Quest",
-  "short_name": "Kompass-Quest",
-  "description": "Fantasy-Übungs-App für Kompass 4 (Mathe und Deutsch)",
+  "name": "Lernreich",
+  "short_name": "Lernreich",
+  "description": "Lernapp: Mathe-Grundlagen, Sachkunde und kleine Spiele",
   "lang": "de",
   "start_url": "./",
   "scope": "./",

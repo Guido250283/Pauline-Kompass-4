@@ -85,6 +85,8 @@ else{hist.push({role:'assistant',content:j.reply});bubble(j.reply,'fox');say(j.r
 catch(e){note.textContent='Keine Verbindung. Prüfe das Internet und versuch es noch einmal.';hist.pop()}
 busy=false;send.disabled=false}
 setMode('abfrage')}
+function reward(gain){if(gain<=0)return 0;try{const k='kompassQuest_v1';let S=JSON.parse(localStorage.getItem(k)||'null')||{name:'',pet:0,gems:0,regions:{},stats:{},streak:0,lastDay:'',finalDone:false,probes:[],mistakes:{}};S.gems=(S.gems||0)+3*gain;S.playMs=(S.playMs||0)+2*60000*gain;localStorage.setItem(k,JSON.stringify(S))}catch(e){return 0}return gain}
+const OWN={basis:'basis',laender:'laender',nachbarn:'nachbarn',flagge:'flagge',bw:'bw',einheit:'einheit'};
 const allQ=t=>[...t.q,...(t.pairs||[]).filter(p=>p[0]!==p[1]).map(p=>['Hauptstadt von '+p[0]+'?',p[1],...mix(t.pairs.filter(x=>x!==p).map(x=>x[1])).slice(0,2)])];
 function head(t,mode){m.innerHTML='';scrollTo(0,0);add('button','← Alle Stationen','',home);add('h2',t.icon+' '+t.title);
 const r=add('div',null,'row');const modes=[['read','📖 Lesen'],['cards','🃏 Karten'],['quiz','❓ Quiz']];if(t.pairs)modes.push(['write','✏️ Schreiben']);
@@ -93,7 +95,8 @@ function view(t,mode){head(t,mode);if(mode==='read')read(t);else if(mode==='card
 function read(t){if(t.flag){const f=add('div',null,'box flag');['#000','#d00','#fc0'].forEach(c=>{const d=el('div');d.style.background=c;f.appendChild(d)})}
 t.read.forEach(([h,p])=>{const b=add('div',null,'box');b.appendChild(el('h3',h));b.appendChild(el('p',p))});
 if(t.pairs){const b=add('div',null,'box'),tb=el('table');b.appendChild(tb);[t.label,...t.pairs].forEach((p,i)=>{const tr=tb.insertRow();p.forEach(v=>{const c=tr.insertCell();c.textContent=v;if(!i)c.style.fontWeight='bold'})})}
-if(t.video){const b=add('div',null,'box');b.appendChild(el('h3','🎬 Videos dazu'));
+if(OWN[t.id]){const b=add('div',null,'box');b.appendChild(el('h3','🎬 Erklärvideo vom Kompass-Fuchs'));const vd=document.createElement('video');vd.controls=true;vd.setAttribute('playsinline','');vd.preload='metadata';vd.src='../videos/'+OWN[t.id]+'.mp4';vd.style.cssText='width:100%;aspect-ratio:16/9;border-radius:12px;background:#0c3a34';b.appendChild(vd);b.appendChild(el('p','Tipp: Du kannst jederzeit anhalten und zurückspulen.','small'))}
+if(t.video){const b=add('div',null,'box');b.appendChild(el('h3','📺 Weitere Videos (YouTube)'));
 t.video.forEach(([id,name])=>{const w=el('div');const lab='▶ '+name;const btn=el('button',lab,'',()=>{const f=w.querySelector('iframe');if(f){f.remove();btn.textContent=lab;return}
 const i=document.createElement('iframe');i.src='https://www.youtube-nocookie.com/embed/'+id+'?rel=0';i.title=name;i.allow='accelerometer; encrypted-media; picture-in-picture';i.allowFullscreen=true;i.style.cssText='width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin-top:6px';btn.after(i);btn.textContent='⏹ '+name});
 w.appendChild(btn);const a=el('a','Startet nicht? Auf YouTube öffnen','small');a.href='https://www.youtube.com/watch?v='+id;a.target='_blank';a.rel='noopener';a.style.cssText='display:block;margin:0 0 8px 4px;color:#14665a';w.appendChild(a);b.appendChild(w)})}
@@ -104,8 +107,8 @@ const[c,a]=pile[0];let back=false;area.appendChild(el('p','Noch '+pile.length+' 
 const k=el('button',c,'card',()=>{back=!back;k.textContent=back?a:c;k.classList.toggle('good',back)});area.appendChild(k);
 const r=el('div',null,'row');r.appendChild(el('button','🔁 Nochmal','',()=>{pile.push(pile.shift());show()}));r.appendChild(el('button','✅ Gewusst','',()=>{pile.shift();show()}));area.appendChild(r)};show()}
 function quiz(set,t){if(!t){m.innerHTML='';scrollTo(0,0);add('button','← Alle Stationen','',home);add('h2','🏆 '+set.title)}
-const area=add('div');let i=0,ok=0;const show=()=>{area.innerHTML='';if(i>=set.q.length){const q=ok/set.q.length,s=q>=.9?3:q>=.7?2:q>=.5?1:0;if(t){stars[t.id]=Math.max(s,stars[t.id]||0);save()}
-area.appendChild(el('div',ok+' von '+set.q.length+' richtig '+'⭐'.repeat(s),'box card'));area.appendChild(el('button','Nochmal','main',()=>t?view(t,'quiz'):home()));area.appendChild(el('button','Zu den Stationen','',home));return}
+const area=add('div');let i=0,ok=0;const show=()=>{area.innerHTML='';if(i>=set.q.length){const q=ok/set.q.length,s=q>=.9?3:q>=.7?2:q>=.5?1:0;let gain=0;if(t){const old=stars[t.id]||0;stars[t.id]=Math.max(s,old);gain=reward(stars[t.id]-old);save()}
+area.appendChild(el('div',ok+' von '+set.q.length+' richtig '+'⭐'.repeat(s),'box card'));if(gain)area.appendChild(el('div','🎮 Neuer Stern! +'+(gain*3)+' 💎 und +'+(gain*2)+' Minuten Spielzeit für die Zauber-Arkade','box good'));area.appendChild(el('button','Nochmal','main',()=>t?view(t,'quiz'):home()));area.appendChild(el('button','Zu den Stationen','',home));return}
 const[f,right,...wrong]=set.q[i];area.appendChild(el('p','Frage '+(i+1)+' von '+set.q.length,'small'));area.appendChild(el('div',f,'box'));let done=false;
 mix([right,...wrong]).forEach(o=>{const b=el('button',o,'',()=>{if(done)return;done=true;if(o===right){ok++;b.className='good'}else{b.className='bad';[...area.querySelectorAll('button')].find(x=>x.textContent===right).className='good'}
 area.appendChild(el('button','Weiter →','main',()=>{i++;show()}))});area.appendChild(b)})};show()}
