@@ -25,7 +25,7 @@ q:[["Wann wurde die Bundesrepublik gegründet?","1949","1990","1961"],["Wie gro�
 ["Republik","Republik bedeutet: Das Volk wählt seine Regierung. Es gibt keinen König und keinen Kaiser."],
 ["Besonderes","Die 3 Stadtstaaten sind Berlin, Hamburg und Bremen. Die anderen sind Flächenstaaten. Bayern hat die größte Fläche. In Nordrhein-Westfalen leben die meisten Menschen."]],
 q:[["Welche drei sind Stadtstaaten?","Berlin, Hamburg, Bremen","Berlin, München, Hamburg","Bremen, Köln, Berlin"],["Welches Bundesland ist flächenmäßig am größten?","Bayern","Niedersachsen","Baden-Württemberg"],["Wo leben die meisten Menschen?","Nordrhein-Westfalen","Bayern","Berlin"],["Was bedeutet Republik?","Das Volk wählt seine Regierung","Ein König regiert","Jede Stadt ist ein Staat"]]},
-{id:"nachbarn",icon:"🗺️",title:"9 Nachbarländer",pairs:NL,label:["Nachbarland","Hauptstadt"],read:[
+{id:"nachbarn",icon:"🗺️",title:"9 Nachbarländer",video:[["W8C6ACVCqT0","Lied: Deutschlands Nachbarländer"]],pairs:NL,label:["Nachbarland","Hauptstadt"],read:[
 ["Einmal rundherum","Im Norden: Dänemark. Im Osten: Polen und Tschechien. Im Süden: Österreich und Schweiz. Im Westen: Frankreich, Luxemburg, Belgien und Niederlande."]],
 q:[["Wie viele Nachbarländer hat Deutschland?","9","16","7"],["Welches Land liegt im Norden?","Dänemark","Österreich","Belgien"]]},
 {id:"flagge",icon:"🚩",title:"Flagge und Wappen",flag:true,read:[
@@ -65,7 +65,7 @@ function view(t,mode){head(t,mode);if(mode==='read')read(t);else if(mode==='card
 function read(t){if(t.flag){const f=add('div',null,'box flag');['#000','#d00','#fc0'].forEach(c=>{const d=el('div');d.style.background=c;f.appendChild(d)})}
 t.read.forEach(([h,p])=>{const b=add('div',null,'box');b.appendChild(el('h3',h));b.appendChild(el('p',p))});
 if(t.pairs){const b=add('div',null,'box'),tb=el('table');b.appendChild(tb);[t.label,...t.pairs].forEach((p,i)=>{const tr=tb.insertRow();p.forEach(v=>{const c=tr.insertCell();c.textContent=v;if(!i)c.style.fontWeight='bold'})})}
-if(t.video){const b=add('div',null,'box');b.appendChild(el('h3','🎬 Videos von der Radeschule'));
+if(t.video){const b=add('div',null,'box');b.appendChild(el('h3','🎬 Videos dazu'));
 t.video.forEach(([id,name])=>{const w=el('div');const lab='▶ '+name;const btn=el('button',lab,'',()=>{const f=w.querySelector('iframe');if(f){f.remove();btn.textContent=lab;return}
 const i=document.createElement('iframe');i.src='https://www.youtube-nocookie.com/embed/'+id+'?rel=0';i.title=name;i.allow='accelerometer; encrypted-media; picture-in-picture';i.allowFullscreen=true;i.style.cssText='width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin-top:6px';btn.after(i);btn.textContent='⏹ '+name});
 w.appendChild(btn);const a=el('a','Startet nicht? Auf YouTube öffnen','small');a.href='https://www.youtube.com/watch?v='+id;a.target='_blank';a.rel='noopener';a.style.cssText='display:block;margin:0 0 8px 4px;color:#14665a';w.appendChild(a);b.appendChild(w)})}
