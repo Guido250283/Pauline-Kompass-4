@@ -9,6 +9,7 @@ button{font:inherit;border:0;border-radius:14px;padding:13px 16px;background:#ff
 .good{background:#c9f0d2}.bad{background:#ffd5cf}table{width:100%;border-collapse:collapse;font-size:.95rem}td{padding:5px 3px;border-bottom:1px solid #ddd;overflow-wrap:anywhere}
 input{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px solid #14665a}.flag div{height:34px}
 .small{font-size:.9rem;opacity:.75}
+.chat{display:flex;flex-direction:column;gap:8px;margin:10px 0}.msg{padding:10px 14px;border-radius:16px;max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere}.me{align-self:flex-end;background:#14665a;color:#fff}.fox{align-self:flex-start;background:#fff;box-shadow:0 2px 6px #0001}.msg button{width:auto;display:inline-block;margin:6px 0 0;padding:4px 10px;font-size:.85rem}
 </style></head><body><main id="m"></main><script>
 const BL=[["Bayern","München"],["Baden-Württemberg","Stuttgart"],["Saarland","Saarbrücken"],["Rheinland-Pfalz","Mainz"],["Hessen","Wiesbaden"],["Thüringen","Erfurt"],["Sachsen","Dresden"],["Sachsen-Anhalt","Magdeburg"],["Nordrhein-Westfalen","Düsseldorf"],["Niedersachsen","Hannover"],["Bremen","Bremen"],["Schleswig-Holstein","Kiel"],["Hamburg","Hamburg"],["Mecklenburg-Vorpommern","Schwerin"],["Berlin","Berlin"],["Brandenburg","Potsdam"]];
 const NL=[["Dänemark","Kopenhagen"],["Polen","Warschau"],["Tschechien","Prag"],["Österreich","Wien"],["Schweiz","Bern"],["Frankreich","Paris"],["Luxemburg","Luxemburg"],["Belgien","Brüssel"],["Niederlande","Amsterdam"]];
@@ -56,7 +57,34 @@ const add=(...a)=>{const e=el(...a);m.appendChild(e);return e};
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function home(){m.innerHTML='';scrollTo(0,0);add('button','← Zur Kompass-Quest','',()=>{location.href='../'});add('h1','🐉 Die Deutschland-Expedition');add('p','Wähle eine Station. Erst lesen, dann Karten, dann Quiz. Sammle 3 Sterne pro Station!');
 T.forEach(t=>add('button',t.icon+' '+t.title+'  '+'⭐'.repeat(stars[t.id]||0),'',()=>view(t,'read')));
-add('button','🏆 Großes Abschluss-Quiz (20 Fragen)','main',()=>quiz({id:'alle',title:'Abschluss-Quiz',q:mix(T.flatMap(allQ)).slice(0,20)},null))}
+add('button','🏆 Großes Abschluss-Quiz (20 Fragen)','main',()=>quiz({id:'alle',title:'Abschluss-Quiz',q:mix(T.flatMap(allQ)).slice(0,20)},null));add('button','🦊 Kompass-Fuchs: Übe mit dem KI-Tutor','main',tutor)}
+const TURL='https://pauline-tutor.nordhausenguido.workers.dev/chat';
+function tutor(){m.innerHTML='';scrollTo(0,0);add('button','← Alle Stationen','',home);add('h2','🦊 Kompass-Fuchs');
+let code='';try{code=localStorage.getItem('tutor-code')||''}catch(e){}
+if(!code){add('p','Frag Mama oder Papa nach dem Familien-Code.');const i=add('input');i.placeholder='Familien-Code';i.autocapitalize='off';i.autocomplete='off';
+add('button','Weiter','main',()=>{const v=i.value.trim();if(v){try{localStorage.setItem('tutor-code',v)}catch(e){}tutor()}});return}
+let hist=[],mode='abfrage',talk=false,busy=false;
+const r=add('div',null,'row');
+const bq=el('button','❓ Abfrage','on',()=>setMode('abfrage')),bh=el('button','💡 Hilfe','',()=>setMode('hilfe')),bt=el('button','🔇 Vorlesen aus','',()=>{talk=!talk;bt.textContent=talk?'🔊 Vorlesen an':'🔇 Vorlesen aus';if(!talk&&window.speechSynthesis)speechSynthesis.cancel()});
+r.append(bq,bh,bt);
+const chat=add('div',null,'chat');const note=add('p','','small');
+const form=add('div',null,'row');const inp=el('input');inp.placeholder='Deine Antwort oder Frage …';inp.autocomplete='off';const send=el('button','Senden','main',()=>go(inp.value));send.style.width='auto';send.style.padding='12px 16px';form.append(inp,send);
+inp.onkeydown=e=>{if(e.key==='Enter')go(inp.value)};
+const say=t=>{if(!talk||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,''));u.lang='de-DE';u.rate=.95;speechSynthesis.speak(u)};
+const bubble=(t,who)=>{const d=el('div',t,'msg '+who);if(who==='fox'){d.appendChild(el('button','🔊 Vorlesen','',()=>{const o=talk;talk=true;say(t);talk=o}))}chat.appendChild(d);d.scrollIntoView({block:'nearest'});return d};
+function setMode(k){mode=k;bq.className=k==='abfrage'?'on':'';bh.className=k==='hilfe'?'on':'';hist=[];chat.innerHTML='';
+if(k==='abfrage'){bubble('Hallo Pauline! Ich frage dich ab. Schreib "Los", wenn du bereit bist.','fox')}else{bubble('Stell mir eine Frage zu Deutschland, zum Beispiel: Wie merke ich mir Stuttgart?','fox')}}
+async function go(txt){txt=(txt||'').trim();if(!txt||busy)return;inp.value='';busy=true;send.disabled=true;note.textContent='Der Fuchs denkt nach …';
+bubble(txt,'me');hist.push({role:'user',content:txt});
+try{const res=await fetch(TURL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:localStorage.getItem('tutor-code')||'',mode,messages:hist})});
+const j=await res.json().catch(()=>({}));
+if(res.status===401){try{localStorage.removeItem('tutor-code')}catch(e){}note.textContent='';alert('Der Code stimmt nicht. Bitte noch einmal eingeben.');tutor();return}
+if(res.status===429){note.textContent=j.error==='limit'?'Der Fuchs ist für heute müde. Morgen geht es weiter! 😴':'Zu viele Versuche. Bitte Mama oder Papa fragen.';hist.pop();}
+else if(!res.ok||!j.reply){note.textContent='Der Fuchs hat gerade ein Problem. Versuch es gleich noch einmal.';hist.pop()}
+else{hist.push({role:'assistant',content:j.reply});bubble(j.reply,'fox');say(j.reply);note.textContent=''}}
+catch(e){note.textContent='Keine Verbindung. Prüfe das Internet und versuch es noch einmal.';hist.pop()}
+busy=false;send.disabled=false}
+setMode('abfrage')}
 const allQ=t=>[...t.q,...(t.pairs||[]).filter(p=>p[0]!==p[1]).map(p=>['Hauptstadt von '+p[0]+'?',p[1],...mix(t.pairs.filter(x=>x!==p).map(x=>x[1])).slice(0,2)])];
 function head(t,mode){m.innerHTML='';scrollTo(0,0);add('button','← Alle Stationen','',home);add('h2',t.icon+' '+t.title);
 const r=add('div',null,'row');const modes=[['read','📖 Lesen'],['cards','🃏 Karten'],['quiz','❓ Quiz']];if(t.pairs)modes.push(['write','✏️ Schreiben']);
