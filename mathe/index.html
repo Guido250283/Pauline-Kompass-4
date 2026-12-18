@@ -41,12 +41,12 @@ function plan(n){const t=day(),due=[],fresh=[],rest=[];keys().forEach(([a,b])=>{
  due.sort((x,y)=>x[2]-y[2]||Math.random()-.5);fresh.sort((x,y)=>RANK[x[0]]+RANK[x[1]]-RANK[y[0]]-RANK[y[1]]||Math.random()-.5);
  let it=due.slice(0,n).map(x=>[x[0],x[1]]);if(it.length<n)it=it.concat(fresh.slice(0,Math.min(14,n-it.length)));if(it.length<n)it=it.concat(mix(rest).slice(0,n-it.length));return mix(it)}
 function upd(a,b,res,ms){const k=kOf(a,b);const f=D.f[k]||{b:-1,n:0,t:0,d:0};const nw=f.b===-1;
- if(res==='fast')f.b=nw?3:Math.min(5,f.b+1);else if(res==='slow')f.b=nw?1:Math.max(1,Math.min(f.b,3));else f.b=0;
+ if(res==='fast')f.b=nw?3:(f.up===day()?f.b:Math.min(5,f.b+1)),f.up=day();else if(res==='slow')f.b=nw?1:Math.max(1,Math.min(f.b,3));else f.b=0;
  f.n++;f.t=Math.round(((f.t||ms)*(f.n-1)+ms)/f.n);f.d=day()+INT[f.b];D.f[k]=f;rec(a,b,res!=='wrong');save()}
 function home(){m.innerHTML='';scrollTo(0,0);add('button','← Zur Startseite','',()=>{location.href='../'});add('h1','🔢 Mathe-Grundlagen');
 add('p','Eimer 1: Das Einmaleins. Ziel: Alle Aufgaben sofort wissen, ohne zu zählen. Dafür reichen 5 Minuten am Tag!');
 const t=day(),done=D.dayRew===t,box=add('div',null,'box');box.appendChild(el('h3','Auswendig sicher: '+mastered()+' von 55'));const bar=el('div',null,'bar');bar.appendChild(el('span'));bar.firstChild.style.width=Math.round(mastered()/55*100)+'%';box.appendChild(bar);
-box.appendChild(el('p',(D.streak>1&&D.lastDay>=t-1?'🔥 '+D.streak+' Tage in Folge · ':'')+(done?'Heute geschafft ✅':'Heute noch nicht geübt'),'small'));
+box.appendChild(el('p',(D.lastDay>=t-1&&D.streak>0?'🔥 Serie: Tag '+(D.streak%5||5)+' von 5 (Bonus nach 5 Tagen in Folge) · ':'')+(done?'Heute geschafft ✅':'Heute noch nicht geübt'),'small'));
 add('button',done?'⏱️ Noch eine Runde Tagestraining':'⏱️ Tagestraining starten (ca. 5 Min.)','main',daily);
 add('button','🗺️ Meine 1×1-Karte','',karte);add('button','🎬 Erklärvideos ansehen','',videos);add('button','🧮 Eine Reihe üben (mit Sternen)','',reihen);
 add('button','⚡ Blitzrechnen (60 Sekunden)','',blitz);add('button','📋 Alle Reihen zum Nachschauen','',tafel);
@@ -60,7 +60,7 @@ function daily(){m.innerHTML='';scrollTo(0,0);add('button','← Zurück','',home
 let q=plan(20).map(([a,b])=>Math.random()<.5?{a,b,first:1}:{a:b,b:a,first:1}),total=q.length,done=0,cf=0,cs=0,cw=0;const bar=add('div',null,'bar'),bi=el('span');bar.appendChild(bi);const area=add('div');
 const fin=()=>{area.innerHTML='';bi.style.width='100%';area.appendChild(el('div',cf+' von '+total+' sofort gewusst','box big good'));
  if(cs||cw)area.appendChild(el('p',(cs?cs+' mal hat es länger gedauert (vermutlich gezählt). ':'')+(cw?cw+' mal war es falsch. ':'')+'Diese Aufgaben kommen bald wieder dran.','small'));
- let g=0;const t=day();if(D.dayRew!==t&&total>=15){D.dayRew=t;D.streak=D.lastDay===t-1?D.streak+1:1;D.lastDay=t;g++;area.appendChild(el('div','✅ Tagesziel geschafft!'+(D.streak>1?' 🔥 '+D.streak+' Tage in Folge':''),'box good'))}
+ let g=0;const t=day();if(D.dayRew!==t&&total>=10){D.dayRew=t;if(D.lastDay!==t-1)D.bonusAt=0;D.streak=D.lastDay===t-1?D.streak+1:1;D.lastDay=t;const r=D.streak%5||5;area.appendChild(el('div','✅ Tagesziel geschafft! 🔥 Tag '+r+' von 5 in Folge','box good'));if(D.streak%5===0&&D.streak>(D.bonusAt||0)){D.bonusAt=D.streak;g+=5;area.appendChild(el('div','🏆 5 Tage in Folge! Bonus: +15 💎 und +10 Minuten Spielzeit','box good'))}}
  const ms=Math.floor(mastered()/10);if(ms>D.msRew){g+=ms-D.msRew;area.appendChild(el('div','🏅 Neue Meilensteine: '+mastered()+' Aufgaben auswendig sicher!','box good'));D.msRew=ms}
  save();if(g){reward(g);area.appendChild(el('div','🎮 +'+g*3+' 💎 und +'+g*2+' Minuten Spielzeit für die Zauber-Arkade','box good'))}
  area.appendChild(el('button','Noch eine Runde','main',daily));area.appendChild(el('button','Meine 1×1-Karte','',karte));area.appendChild(el('button','Fertig','',home))};
