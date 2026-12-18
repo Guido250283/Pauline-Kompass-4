@@ -74,8 +74,9 @@ const show=()=>{area.innerHTML='';bi.style.width=Math.round(done/(done+q.length|
   fb.style.display='';fb.className='box '+(ok?'':'bad');fb.textContent=(ok?'Richtig, aber das hat etwas gedauert. ':'Nicht ganz: '+it.a+' × '+it.b+' = '+ans+'. ')+tip(it.a,it.b)+' Gleich kommt die Aufgabe noch einmal.';
   area.appendChild(el('button','Weiter','main',()=>next(true)))};
  inp.oninput=judge;inp.focus()};show()}
+function fsVid(v){v.removeAttribute('playsinline');v.addEventListener('play',()=>{if(document.fullscreenElement||v.webkitDisplayingFullscreen)return;try{if(v.requestFullscreen){v.requestFullscreen().then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}else if(v.webkitEnterFullscreen){v.webkitEnterFullscreen()}}catch(e){}});v.addEventListener('ended',()=>{try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}});return v}
 function videos(){m.innerHTML='';scrollTo(0,0);add('button','← Zurück','',home);add('h2','🎬 Erklärvideos');
-VID.forEach(([id,n])=>{const b=add('div',null,'box');b.appendChild(el('h3',n));const v=document.createElement('video');v.controls=true;v.setAttribute('playsinline','');v.preload='metadata';v.src='../videos/'+id+'.mp4';b.appendChild(v)})}
+VID.forEach(([id,n])=>{const b=add('div',null,'box');b.appendChild(el('h3',n));const v=fsVid(document.createElement('video'));v.controls=true;v.preload='metadata';v.src='../videos/'+id+'.mp4';b.appendChild(v)})}
 function tafel(){m.innerHTML='';scrollTo(0,0);add('button','← Zurück','',home);add('h2','📋 Das Einmaleins');
 for(let n=2;n<=10;n++){const b=add('div',null,'box');b.appendChild(el('h3',n+'er-Reihe'));const t=el('table');b.appendChild(t);for(let k=1;k<=10;k++){const r=t.insertRow();r.insertCell().textContent=k+' × '+n;r.insertCell().textContent='= '+k*n}}}
 function reihen(){m.innerHTML='';scrollTo(0,0);add('button','← Zurück','',home);add('h2','🧮 Welche Reihe?');add('p','Bei 9 von 10 richtig bekommst du einen ⭐ und Punkte für die Spiele.','small');

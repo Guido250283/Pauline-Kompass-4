@@ -63,7 +63,7 @@ function tutor(){m.innerHTML='';scrollTo(0,0);add('button','← Alle Stationen',
 let code='';try{code=localStorage.getItem('tutor-code')||''}catch(e){}
 if(!code){add('p','Frag Mama oder Papa nach dem Familien-Code.');const i=add('input');i.placeholder='Familien-Code';i.autocapitalize='off';i.autocomplete='off';
 add('button','Weiter','main',()=>{const v=i.value.trim();if(v){try{localStorage.setItem('tutor-code',v)}catch(e){}tutor()}});return}
-let hist=[],mode='abfrage',talk=false,busy=false;
+let hist=[],st=null,mode='abfrage',talk=false,busy=false;
 const r=add('div',null,'row');
 const bq=el('button','❓ Abfrage','on',()=>setMode('abfrage')),bh=el('button','💡 Hilfe','',()=>setMode('hilfe')),bt=el('button','🔇 Vorlesen aus','',()=>{talk=!talk;bt.textContent=talk?'🔊 Vorlesen an':'🔇 Vorlesen aus';if(!talk&&window.speechSynthesis)speechSynthesis.cancel()});
 r.append(bq,bh,bt);
@@ -72,20 +72,21 @@ const form=add('div',null,'row');const inp=el('input');inp.placeholder='Deine An
 inp.onkeydown=e=>{if(e.key==='Enter')go(inp.value)};
 const say=t=>{if(!talk||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,''));u.lang='de-DE';u.rate=.95;speechSynthesis.speak(u)};
 const bubble=(t,who)=>{const d=el('div',t,'msg '+who);if(who==='fox'){d.appendChild(el('button','🔊 Vorlesen','',()=>{const o=talk;talk=true;say(t);talk=o}))}chat.appendChild(d);d.scrollIntoView({block:'nearest'});return d};
-function setMode(k){mode=k;bq.className=k==='abfrage'?'on':'';bh.className=k==='hilfe'?'on':'';hist=[];chat.innerHTML='';
+function setMode(k){mode=k;bq.className=k==='abfrage'?'on':'';bh.className=k==='hilfe'?'on':'';hist=[];st=null;chat.innerHTML='';
 if(k==='abfrage'){bubble('Hallo Pauline! Ich frage dich ab. Schreib "Los", wenn du bereit bist.','fox')}else{bubble('Stell mir eine Frage zu Deutschland, zum Beispiel: Wie merke ich mir Stuttgart?','fox')}}
 async function go(txt){txt=(txt||'').trim();if(!txt||busy)return;inp.value='';busy=true;send.disabled=true;note.textContent='Der Fuchs denkt nach …';
 bubble(txt,'me');hist.push({role:'user',content:txt});
-try{const res=await fetch(TURL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:localStorage.getItem('tutor-code')||'',mode,messages:hist})});
+try{const res=await fetch(TURL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:localStorage.getItem('tutor-code')||'',mode,messages:hist.slice(-8),state:st})});
 const j=await res.json().catch(()=>({}));
 if(res.status===401){try{localStorage.removeItem('tutor-code')}catch(e){}note.textContent='';alert('Der Code stimmt nicht. Bitte noch einmal eingeben.');tutor();return}
 if(res.status===429){note.textContent=j.error==='limit'?'Der Fuchs ist für heute müde. Morgen geht es weiter! 😴':'Zu viele Versuche. Bitte Mama oder Papa fragen.';hist.pop();}
 else if(!res.ok||!j.reply){note.textContent='Der Fuchs hat gerade ein Problem. Versuch es gleich noch einmal.';hist.pop()}
-else{hist.push({role:'assistant',content:j.reply});bubble(j.reply,'fox');say(j.reply);note.textContent=''}}
+else{if(j.state)st=j.state;hist.push({role:'assistant',content:j.reply});bubble(j.reply,'fox');say(j.reply);note.textContent=''}}
 catch(e){note.textContent='Keine Verbindung. Prüfe das Internet und versuch es noch einmal.';hist.pop()}
 busy=false;send.disabled=false}
 setMode('abfrage')}
 function reward(gain){if(gain<=0)return 0;try{const k='kompassQuest_v1';let S=JSON.parse(localStorage.getItem(k)||'null')||{name:'',pet:0,gems:0,regions:{},stats:{},streak:0,lastDay:'',finalDone:false,probes:[],mistakes:{}};S.gems=(S.gems||0)+3*gain;S.playMs=(S.playMs||0)+2*60000*gain;localStorage.setItem(k,JSON.stringify(S))}catch(e){return 0}return gain}
+function fsVid(v){v.removeAttribute('playsinline');v.addEventListener('play',()=>{if(document.fullscreenElement||v.webkitDisplayingFullscreen)return;try{if(v.requestFullscreen){v.requestFullscreen().then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}else if(v.webkitEnterFullscreen){v.webkitEnterFullscreen()}}catch(e){}});v.addEventListener('ended',()=>{try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}});return v}
 const OWN={basis:'basis',laender:'laender',nachbarn:'nachbarn',flagge:'flagge',bw:'bw',einheit:'einheit'};
 const allQ=t=>[...t.q,...(t.pairs||[]).filter(p=>p[0]!==p[1]).map(p=>['Hauptstadt von '+p[0]+'?',p[1],...mix(t.pairs.filter(x=>x!==p).map(x=>x[1])).slice(0,2)])];
 function head(t,mode){m.innerHTML='';scrollTo(0,0);add('button','← Alle Stationen','',home);add('h2',t.icon+' '+t.title);
@@ -95,7 +96,7 @@ function view(t,mode){head(t,mode);if(mode==='read')read(t);else if(mode==='card
 function read(t){if(t.flag){const f=add('div',null,'box flag');['#000','#d00','#fc0'].forEach(c=>{const d=el('div');d.style.background=c;f.appendChild(d)})}
 t.read.forEach(([h,p])=>{const b=add('div',null,'box');b.appendChild(el('h3',h));b.appendChild(el('p',p))});
 if(t.pairs){const b=add('div',null,'box'),tb=el('table');b.appendChild(tb);[t.label,...t.pairs].forEach((p,i)=>{const tr=tb.insertRow();p.forEach(v=>{const c=tr.insertCell();c.textContent=v;if(!i)c.style.fontWeight='bold'})})}
-if(OWN[t.id]){const b=add('div',null,'box');b.appendChild(el('h3','🎬 Erklärvideo vom Kompass-Fuchs'));const vd=document.createElement('video');vd.controls=true;vd.setAttribute('playsinline','');vd.preload='metadata';vd.src='../videos/'+OWN[t.id]+'.mp4';vd.style.cssText='width:100%;aspect-ratio:16/9;border-radius:12px;background:#0c3a34';b.appendChild(vd);b.appendChild(el('p','Tipp: Du kannst jederzeit anhalten und zurückspulen.','small'))}
+if(OWN[t.id]){const b=add('div',null,'box');b.appendChild(el('h3','🎬 Erklärvideo vom Kompass-Fuchs'));const vd=fsVid(document.createElement('video'));vd.controls=true;vd.preload='metadata';vd.src='../videos/'+OWN[t.id]+'.mp4';vd.style.cssText='width:100%;aspect-ratio:16/9;border-radius:12px;background:#0c3a34';b.appendChild(vd);b.appendChild(el('p','Tipp: Du kannst jederzeit anhalten und zurückspulen.','small'))}
 if(t.video){const b=add('div',null,'box');b.appendChild(el('h3','📺 Weitere Videos (YouTube)'));
 t.video.forEach(([id,name])=>{const w=el('div');const lab='▶ '+name;const btn=el('button',lab,'',()=>{const f=w.querySelector('iframe');if(f){f.remove();btn.textContent=lab;return}
 const i=document.createElement('iframe');i.src='https://www.youtube-nocookie.com/embed/'+id+'?rel=0';i.title=name;i.allow='accelerometer; encrypted-media; picture-in-picture';i.allowFullscreen=true;i.style.cssText='width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin-top:6px';btn.after(i);btn.textContent='⏹ '+name});
