@@ -13,14 +13,14 @@ input{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px solid #
 const BL=[["Bayern","München"],["Baden-Württemberg","Stuttgart"],["Saarland","Saarbrücken"],["Rheinland-Pfalz","Mainz"],["Hessen","Wiesbaden"],["Thüringen","Erfurt"],["Sachsen","Dresden"],["Sachsen-Anhalt","Magdeburg"],["Nordrhein-Westfalen","Düsseldorf"],["Niedersachsen","Hannover"],["Bremen","Bremen"],["Schleswig-Holstein","Kiel"],["Hamburg","Hamburg"],["Mecklenburg-Vorpommern","Schwerin"],["Berlin","Berlin"],["Brandenburg","Potsdam"]];
 const NL=[["Dänemark","Kopenhagen"],["Polen","Warschau"],["Tschechien","Prag"],["Österreich","Wien"],["Schweiz","Bern"],["Frankreich","Paris"],["Luxemburg","Luxemburg"],["Belgien","Brüssel"],["Niederlande","Amsterdam"]];
 const T=[
-{id:"basis",icon:"🧭",title:"Basiswissen Deutschland",read:[
+{id:"basis",icon:"🧭",title:"Basiswissen Deutschland",video:[["hSeKPfFQI9w","Steckbrief Deutschland"],["0Y-FY8QRJHE","Die 10 größten Seen Deutschlands"],["WjhJvPKMK5E","Die höchsten Berge der Bundesländer"],["ZWTY-k5tDZM","Die 10 längsten Flüsse Deutschlands"],["0jiUJ8Lc-ek","Die 10 größten Städte Deutschlands"],["C1c2iCbRfec","Die 10 größten Inseln Deutschlands"]],read:[
 ["Das Land","Deutschland heißt offiziell Bundesrepublik Deutschland (BRD). Es liegt in Europa und ist dort eines der größten Länder."],
 ["Zahlen","Fläche: 357.386 km². Einwohner: 83,02 Millionen. 16 Bundesländer. 9 Nachbarländer."],
 ["Geschichte","Die Bundesrepublik wurde 1949 gegründet. 1990 kam die Wiedervereinigung."],
 ["Natur","Im Norden liegen Nordsee und Ostsee. Höchster Berg: Zugspitze (2962 m). Größter See: Bodensee. Längster Fluss in Deutschland: Rhein. Weitere Flüsse: Donau, Main, Elbe, Mosel."],
 ["Städte und Politik","Hauptstadt ist Berlin. Große Städte: Berlin, Hamburg, München, Köln, Frankfurt am Main, Stuttgart. Bundeskanzler: Friedrich Merz, er leitet die Regierung. Bundespräsident: Frank-Walter Steinmeier, er vertritt Deutschland, empfängt Staatsgäste und unterschreibt Gesetze."]],
 q:[["Wann wurde die Bundesrepublik gegründet?","1949","1990","1961"],["Wie groß ist Deutschland?","357.386 km²","83.020 km²","35.738 km²"],["Wie viele Menschen leben in Deutschland?","83,02 Millionen","16 Millionen","830 Millionen"],["Wie heißt der höchste Berg?","Zugspitze","Feldberg","Brocken"],["Welcher ist der größte See?","Bodensee","Chiemsee","Ostsee"],["Welcher ist der längste Fluss in Deutschland?","Rhein","Main","Mosel"],["Wer ist Bundeskanzler?","Friedrich Merz","Frank-Walter Steinmeier","Cem Özdemir"],["Wer ist Bundespräsident?","Frank-Walter Steinmeier","Friedrich Merz","Cem Özdemir"],["Welche Meere liegen im Norden?","Nordsee und Ostsee","Mittelmeer und Nordsee","Ostsee und Schwarzes Meer"]]},
-{id:"laender",icon:"🏰",title:"16 Bundesländer",pairs:BL,label:["Bundesland","Hauptstadt"],read:[
+{id:"laender",icon:"🏰",title:"16 Bundesländer",video:[["i24P_uKsrro","Die Bundesländer und ihre Hauptstädte"]],pairs:BL,label:["Bundesland","Hauptstadt"],read:[
 ["Ein Bundesstaat","Deutschland besteht aus 16 Bundesländern. Sie sind gleichberechtigt und dürfen vieles selbst regeln."],
 ["Republik","Republik bedeutet: Das Volk wählt seine Regierung. Es gibt keinen König und keinen Kaiser."],
 ["Besonderes","Die 3 Stadtstaaten sind Berlin, Hamburg und Bremen. Die anderen sind Flächenstaaten. Bayern hat die größte Fläche. In Nordrhein-Westfalen leben die meisten Menschen."]],
@@ -65,6 +65,10 @@ function view(t,mode){head(t,mode);if(mode==='read')read(t);else if(mode==='card
 function read(t){if(t.flag){const f=add('div',null,'box flag');['#000','#d00','#fc0'].forEach(c=>{const d=el('div');d.style.background=c;f.appendChild(d)})}
 t.read.forEach(([h,p])=>{const b=add('div',null,'box');b.appendChild(el('h3',h));b.appendChild(el('p',p))});
 if(t.pairs){const b=add('div',null,'box'),tb=el('table');b.appendChild(tb);[t.label,...t.pairs].forEach((p,i)=>{const tr=tb.insertRow();p.forEach(v=>{const c=tr.insertCell();c.textContent=v;if(!i)c.style.fontWeight='bold'})})}
+if(t.video){const b=add('div',null,'box');b.appendChild(el('h3','🎬 Videos von der Radeschule'));
+t.video.forEach(([id,name])=>{const w=el('div');const lab='▶ '+name;const btn=el('button',lab,'',()=>{const f=w.querySelector('iframe');if(f){f.remove();btn.textContent=lab;return}
+const i=document.createElement('iframe');i.src='https://www.youtube-nocookie.com/embed/'+id+'?rel=0';i.title=name;i.allow='accelerometer; encrypted-media; picture-in-picture';i.allowFullscreen=true;i.style.cssText='width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin-top:6px';btn.after(i);btn.textContent='⏹ '+name});
+w.appendChild(btn);const a=el('a','Startet nicht? Auf YouTube öffnen','small');a.href='https://www.youtube.com/watch?v='+id;a.target='_blank';a.rel='noopener';a.style.cssText='display:block;margin:0 0 8px 4px;color:#14665a';w.appendChild(a);b.appendChild(w)})}
 add('button','Weiter zu den Karten →','main',()=>view(t,'cards'))}
 function cards(t){let pile=mix(t.pairs?t.pairs.map(p=>['Hauptstadt von '+p[0]+'?',p[1]]).concat(t.q.map(q=>[q[0],q[1]])):t.q.map(q=>[q[0],q[1]])).filter(c=>!c[0].includes('NICHT'));const total=pile.length;const area=add('div');
 const show=()=>{area.innerHTML='';if(!pile.length){area.appendChild(el('div','🎉 Alle '+total+' Karten gewusst!','box card'));area.appendChild(el('button','Weiter zum Quiz →','main',()=>view(t,'quiz')));return}
